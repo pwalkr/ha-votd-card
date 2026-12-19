@@ -1,0 +1,24 @@
+{
+  "name": "ha-votd-card",
+  "version": "0.1.0",
+  "description": "Home Assistant dashboard card showing a verse of the day from a choice of feeds",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/votd-card.ts --bundle --minify --format=esm --target=es2022 --outfile=dist/ha-votd-card.js",
+    "check": "tsc --noEmit",
+    "deploy": "npm run build && scripts/deploy.sh"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pwalkr/ha-votd-card.git"
+  },
+  "dependencies": {
+    "lit": "^3.3.3"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}
