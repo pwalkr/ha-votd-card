@@ -22,3 +22,9 @@ export interface VerseSource {
   /** The verse for the given local date. */
   fetch(config: CardConfig, date: Date, signal: AbortSignal): Promise<Verse>;
 }
+
+/** An image shown behind the verse, chosen by the card's `background:` key. */
+export interface BackgroundSource {
+  /** The image URL for the given local date. */
+  url(config: CardConfig, date: Date): string;
+}

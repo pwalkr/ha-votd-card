@@ -1,6 +1,7 @@
 import { LitElement, css, html, nothing } from 'lit';
+import { backgrounds } from './backgrounds';
 import { DEFAULT_SOURCE, sources } from './sources';
-import type { CardConfig, Verse, VerseSource } from './sources/source';
+import type { BackgroundSource, CardConfig, Verse, VerseSource } from './sources/source';
 
 const TICK = 60_000;
 const RETRY_MIN = 60_000;
@@ -14,11 +15,16 @@ class VotdCard extends LitElement {
   static properties = {
     _verse: { state: true },
     _error: { state: true },
+    _bgReady: { state: true },
   };
 
   private _config?: CardConfig;
   private _source?: VerseSource;
+  private _background?: BackgroundSource;
   private _verse?: Verse;
+  private _bg?: string;
+  // Light text goes on only once the image has loaded, so a failed image leaves the card readable.
+  private _bgReady = false;
   private _error?: string;
   private _day = '';
   private _retryAt = 0;
@@ -38,8 +44,13 @@ class VotdCard extends LitElement {
       throw new Error(`Unknown source "${name}"; available: ${Object.keys(sources).join(', ')}`);
     }
     source.validate(config);
+    const background = config.background === undefined ? undefined : backgrounds[String(config.background)];
+    if (config.background !== undefined && !background) {
+      throw new Error(`Unknown background "${config.background}"; available: ${Object.keys(backgrounds).join(', ')}`);
+    }
     this._config = config;
     this._source = source;
+    this._background = background;
     this._day = '';
     this._retryAt = 0;
     this._retryDelay = RETRY_MIN;
@@ -76,6 +87,11 @@ class VotdCard extends LitElement {
     const abort = (this._abort = new AbortController());
     try {
       this._verse = await this._source.fetch(this._config, now, abort.signal);
+      const bg = this._background?.url(this._config, now);
+      if (bg !== this._bg) {
+        this._bg = bg;
+        this._bgReady = false;
+      }
       this._day = day;
       this._error = undefined;
       this._retryAt = 0;
@@ -124,7 +140,16 @@ class VotdCard extends LitElement {
       .filter(Boolean)
       .join(' · ');
     return html`
-      <ha-card class=${image && showText ? 'with-image' : ''}>
+      <ha-card class=${[image && showText ? 'with-image' : '', this._bgReady ? 'with-bg' : ''].join(' ')}>
+        ${this._bg
+          ? html`<img
+              class="bg"
+              src=${this._bg}
+              alt=""
+              @load=${() => (this._bgReady = true)}
+              @error=${() => (this._bgReady = false)}
+            />`
+          : nothing}
         ${image ? html`<div class="art"><img src=${image.url} alt=${v.reference} /></div>` : nothing}
         ${showText
           ? html`<div class="col">
@@ -152,6 +177,25 @@ class VotdCard extends LitElement {
       grid-template-rows: minmax(0, 1fr) auto;
       gap: 6px 24px;
       overflow: hidden;
+      position: relative;
+    }
+    ha-card > :not(.bg) {
+      position: relative;
+    }
+    img.bg {
+      border-radius: 0;
+      opacity: 0;
+    }
+    /* A scrim over the art keeps the verse readable on light and busy images. */
+    .with-bg img.bg {
+      opacity: 1;
+      filter: brightness(0.55);
+    }
+    .with-bg .text,
+    .with-bg .ref,
+    .with-bg .credit {
+      color: #fff;
+      text-shadow: 0 1px 4px rgb(0 0 0 / 0.6);
     }
     ha-card.with-image {
       grid-template-columns: auto 1fr;

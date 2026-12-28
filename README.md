@@ -17,6 +17,8 @@ type: custom:votd-card
 source: youversion
 app_key: <your YouVersion Platform app key>
 bible_id: 3034
+display: text
+background: youversion
 grid_options:
   columns: full
   rows: 4
@@ -25,6 +27,7 @@ grid_options:
 | Option | Default | Description |
 | --- | --- | --- |
 | `source` | `youversion` | The feed to read the verse from. |
+| `background` | none | The source of an image to show behind the verse. |
 
 The copyright notice and image credit are always shown, as the feeds' licenses require.
 
@@ -40,10 +43,17 @@ The copyright notice and image credit are always shown, as the feeds' licenses r
 The card calls the API from the browser, so anyone who can open the dashboard can read the app key in its config.
 Use a key made for this card alone, so it can be revoked without affecting anything else.
 
+### `background: youversion`
+
+The text-free art from bible.com's verse of the day, one image for each day of the year.
+It needs no app key.
+This image is not part of the YouVersion Platform API, so it can change or stop without notice; the card then shows the verse on a plain card.
+
 ## Adding a feed
 
 A feed is a `VerseSource` (`src/sources/source.ts`): `validate` checks the card config, and `fetch` returns the `Verse` for a date.
 Add it to `sources` in `src/sources/index.ts` under the name `source:` selects it by.
+A background is a `BackgroundSource` with a `url` for a date; add it to `backgrounds` in `src/backgrounds/index.ts`.
 
 ## Development
 

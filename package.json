@@ -1,6 +1,6 @@
 {
   "name": "ha-votd-card",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Home Assistant dashboard card showing a verse of the day from a choice of feeds",
   "license": "MIT",
   "private": true,

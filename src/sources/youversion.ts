@@ -7,7 +7,7 @@ const DEFAULT_BIBLE = 3034;
 // both: the image beside the verse; image: the image alone, which has the verse on it; text: the verse alone.
 const DISPLAYS = ['both', 'image', 'text'];
 
-const dayOfYear = (d: Date) =>
+export const dayOfYear = (d: Date) =>
   Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 0)) / 86_400_000);
 
 export const youversion: VerseSource = {
